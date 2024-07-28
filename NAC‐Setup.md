@@ -1,5 +1,3 @@
-# NAC-Setup
-
 - Step 1: Installation
     1. Clone Github Repository
         1. `git clone https://github.com/UKB-IT-Sec/NAC-Service-Portal.git`
