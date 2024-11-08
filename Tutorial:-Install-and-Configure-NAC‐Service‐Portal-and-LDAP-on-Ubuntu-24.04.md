@@ -1,4 +1,4 @@
-This tutorial describes the complete setup process of an ldap server and the NSSP service on a single ubuntu 24.04 system.
+This tutorial describes the complete setup process of an ldap server and the NAC-Service-Portal (NSSP) service on a single ubuntu 24.04 system.
 # Setup LDAP Server
 ## Requirements and Definitions
 1. Server must have a fixed IP-address: **IP_SERVER**
