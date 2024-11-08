@@ -49,4 +49,121 @@ ldapsearch -Q -LLL -Y EXTERNAL -H ldapi:///
 ```
 ## Setup TLS
 Copy certificate of your ROOT CA to `/usr/share/ca-certificates/` and update certificate storage `sudo update-ca-certificates`
-If you have an intermediate CA copy root certificate and intermidiate into one file and save it to /etc/ldap/CA.pam
+If you have an intermediate CA copy root certificate and intermidiate into one file and save it to `/etc/ldap/CA.pam`. Root CA must be placed at the beginning of the file.
+Copy your server certificate to `/etc/ldap/nac-ldap_crt.pem`.
+Copy your private key to `/etc/ldap/nac-ldap_key.pem`
+Change owner and permission of the file. (least privilege princicple)
+```
+sudo chgrp openldap /etc/ldap/nac-ldap_key.pem
+sudo chmod 0640 /etc/ldap/nac-ldap_key.pem
+```
+Create a file certinfo.ldif:
+```
+dn: cn=config
+add: olcTLSCACertificateFile
+olcTLSCACertificateFile: /etc/ldap/ukbonnCA.pem
+-
+add: olcTLSCertificateFile
+olcTLSCertificateFile: /etc/ldap/nac-ldap_crt.pem
+-
+add: olcTLSCertificateKeyFile
+olcTLSCertificateKeyFile: /etc/ldap/nac-ldap_key.pem
+```
+Execute the following command to add the tls config to your ldap server.
+```
+sudo ldapmodify -Y EXTERNAL -H ldapi:/// -f certinfo.ldif
+```
+Open `/etc/default/slapd` and modify `ldap:///` to `ldaps:///`. This enables encrypted connections and disables unencrypted connections.
+Restart openLDAP:
+```
+sudo systemctl restart slapd
+```
+Check if encryption works as expected:
+```
+ldapwhoami -x -H ldaps://FQDN_SERVER
+```
+## Implement Roles and Authorization Concept
+At first we create some Groups:
+1. People -> Read Only Users
+2. DeviceAdmin -> Users who can add, modify and delete members of Group devices
+3. Devices -> All devices are members of this group
+
+Create a file base-groups.ldif and add the following lines:
+```
+dn: ou=People,dc=EXAMPLE,dc=ORG
+objectClass: organizationalUnit
+ou: People
+
+dn: ou=DeviceAdmin,ou=People,dc=EXAMPLE,dc=ORG
+objectClass: organizationalUnit
+ou: DeviceAdmin
+
+dn: ou=Devices,dc=EXAMPLE,dc=ORG
+objectClass: organizationalUnit
+ou: Devices
+```
+Add the groups to your ldap server:
+```
+ldapadd -x -D cn=admin,dc=EXAMPLE,dc=ORG -W -f base-groups.ldif
+```
+You need to create some Password Hashes, before you can add users:
+```
+slappasswd
+```
+Create a user definition file `users.ldif`.
+```
+dn: uid=nssp,ou=DeviceAdmin,ou=People,dc=EXAMPLE,dc=ORG
+objectClass: inetOrgPerson
+objectClass: shadowAccount
+uid: nssp
+sn: NSSP
+cn: NAC Portal
+userPassword: {SSHA}PASSWORT
+
+dn: uid=ise,ou=People,dc=EXAMPLE,dc=ORG
+objectClass: inetOrgPerson
+objectClass: shadowAccount
+uid: NetworkAuthorisationSystem
+sn: NetworkAuthorisationSystem
+cn: NetworkAuthorisationSystem
+userPassword: {SSHA}PASSWORT
+```
+nssp is used by NSSP to add modify devices. NetworkAuthorizationSystem is a read only user for whatever you use to manage NAC on your switches (e.g. Cisco ISE).
+Use the following command to add these users.
+```
+ldapadd -x -D cn=admin,dc=EXAMPLE,dc=ORG -W -f users.ldif
+```
+Check if users can log in:
+```
+ldapsearch -x -D uid=nssp,ou=DeviceAdmin,ou=People,dc=EXAMPLE,dc=ORG -W
+ldapsearch -x -D uid=NetworkAuthorisationSystem,ou=People,dc=EXAMPLE,dc=ORG -W
+```
+Finall you must modify the ACL to allow users of group DeviceAdmin to add, modify and delte devices. Create a file `acl.ldif`:
+```
+dn: olcDatabase={1}mdb,cn=config
+changetype: modify
+delete: olcAccess
+olcAccess: {2}to * by * read
+ 
+dn: olcDatabase={1}mdb,cn=config
+changetype: modify
+add: olcAccess
+olcAccess: {2}to dn.subtree="ou=Devices" by dn.subtree="ou=DeviceAdmin,ou=People,dc=ukbonn,dc=de" write
+olcAccess: {3}to * by users read
+```
+Change ACL with the following command.
+```
+sudo ldapmodify -Y EXTERNAL -H ldapi:/// -f acl.ldif
+```
+
+## Add Device Schema
+Download `/resources/appl-NAC.schema` from nssp git repo. Convert it to ldif format and add it to your ldap server:
+```
+schema2ldif appl-NAC.schema > appl-NAC.ldif
+sudo ldapadd -Q -Y EXTERNAL -H ldapi:/// -f appl-NAC.ldif
+```
+Check if schema was added.
+```
+sudo ldapsearch -Y EXTERNAL -H ldapi:/// -b cn=schema,cn=config | grep appl-NAC
+sudo ldapsearch -Y EXTERNAL -H ldapi:/// -b cn={4}appl-NAC,cn=schema,cn=config
+```
