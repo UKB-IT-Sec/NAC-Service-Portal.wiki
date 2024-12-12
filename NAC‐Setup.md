@@ -33,23 +33,23 @@ python3 manage.py runserver
 
 ![Login_as_admin](https://github.com/user-attachments/assets/67f34869-1a54-4e54-9ce3-4e9d5d61e014)
 
-![Django_admin-page](https://github.com/user-attachments/assets/7e246dc1-bd73-405b-845c-49263399d117)
-       
+![Django_admin-page](https://github.com/user-attachments/assets/8c321bef-99d4-4723-ac2b-6e4f392b84a4)
+    
 4. Add a DeviceRoleProd
 
-![DeviceRoleProd](https://github.com/user-attachments/assets/fa7dc2d3-6f01-4bf9-b9b8-786a712aaf44)
+![DeviceRoleProd](https://github.com/user-attachments/assets/ca480560-3e3e-4339-a4a6-9186726e6c81)
 
 5. Add a DeviceRoleInst
 
-![DeviceRoleInst](https://github.com/user-attachments/assets/fa7dc2d3-6f01-4bf9-b9b8-786a712aaf44)
+![DeviceRoleInst](https://github.com/user-attachments/assets/6f3be062-20ea-4225-8183-521996a983a9)
 
 6. Add an AuthorizationGroup
 
-![AuthorizationGroup](https://github.com/user-attachments/assets/5d442532-f2d6-4d74-8d14-ddf472a57087)
+![AuthorizationGroup](https://github.com/user-attachments/assets/bae1bc69-0923-4cab-82ae-1f8e804cfa8f)
 
 7. Add a User
 
-![User](https://github.com/user-attachments/assets/d82a7770-5e93-43f1-a2ef-2404c2039c26)
+![User](https://github.com/user-attachments/assets/23d3d7dd-dd9c-4216-96c2-5e243aac34f3)
 
 ## Login
 1. Go to [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
