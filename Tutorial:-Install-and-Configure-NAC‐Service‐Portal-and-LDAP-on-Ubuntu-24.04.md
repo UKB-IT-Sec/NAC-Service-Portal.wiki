@@ -148,7 +148,7 @@ olcAccess: {2}to * by * read
 dn: olcDatabase={1}mdb,cn=config
 changetype: modify
 add: olcAccess
-olcAccess: {2}to dn.subtree="ou=Devices" by dn.subtree="ou=DeviceAdmin,ou=People,dc=ukbonn,dc=de" write
+olcAccess: {2}to dn.subtree="ou=Devices,dc=EXAMPLE,dc=ORG" by dn.subtree="ou=DeviceAdmin,ou=People,dc=EXAMPLE,dc=ORG" write by users read break
 olcAccess: {3}to * by users read
 ```
 Change ACL with the following command.
