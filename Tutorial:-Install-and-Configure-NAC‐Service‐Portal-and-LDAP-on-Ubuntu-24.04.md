@@ -120,7 +120,7 @@ sn: NSSP
 cn: NAC Portal
 userPassword: {SSHA}PASSWORT
 
-dn: uid=ise,ou=People,dc=EXAMPLE,dc=ORG
+dn: uid=NetworkAuthorisationSystem,ou=People,dc=EXAMPLE,dc=ORG
 objectClass: inetOrgPerson
 objectClass: shadowAccount
 uid: NetworkAuthorisationSystem
