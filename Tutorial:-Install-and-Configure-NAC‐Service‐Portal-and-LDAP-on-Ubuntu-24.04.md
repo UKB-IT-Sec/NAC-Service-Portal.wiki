@@ -287,7 +287,7 @@ python manage.py collectstatic -l
 ```
 You can continue to setup users and stuff at `https://SERVER_FQDN/admin`.
 
-# Setup Sync Autoamtion NSSP to LDAP
+# Setup Sync Automation NSSP to LDAP
 ## Configure Export
 ```
 sudo ln -s /opt/nssp/config/export.cnf /etc/nssp/ldap.cfg
