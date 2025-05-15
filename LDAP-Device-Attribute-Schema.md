@@ -1,0 +1,17 @@
+- appl-NAC-Device → STRING
+- appl-NAC-AssetID → STRING
+- appl-NAC-Hostname → STRING
+- appl-NAC-FQDN → STRING
+- appl-NAC-Deleted → BOOL
+- appl-NAC-Active → BOOL
+- appl-NAC-ForceDot1X → BOOL
+- appl-NAC-Install → BOOL
+- appl-NAC-AllowAccessCAB → BOOL
+- appl-NAC-AllowAccessAIR → BOOL
+- appl-NAC-AllowAccessCEL → BOOL
+- appl-NAC-AllowAccessVPN → BOOL
+- appl-NAC-DeviceRoleProd → STRING 
+- appl-NAC-macAddressAIR → STRING - multivalue
+- appl-NAC-macAddressCAB → STRING - multivalue
+- appl-NAC-LastModified → STRING
+- appl-NAC-CreationDate → STRING
